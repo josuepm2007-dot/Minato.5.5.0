@@ -1,0 +1,185 @@
+{
+  "mode": "isolated-dual-chromium-real-minato-routers",
+  "note": "Real MINATO WorkspaceManager, AutonomousControlHub, and createAutonomousRouter driven by two independent Chromium headless contexts with separate HttpOnly HMAC cookies. Does NOT touch production Firebase.",
+  "total": 15,
+  "passed": 13,
+  "failed": 2,
+  "results": [
+    {
+      "id": "D-01",
+      "label": "Sin sesión → /api/projects (401)",
+      "status": 401,
+      "pass": true,
+      "detail": {
+        "error": "Sesión no autenticada (fail-closed)."
+      }
+    },
+    {
+      "id": "D-02",
+      "label": "Usuario A ve exclusivamente AltProjA",
+      "status": 200,
+      "pass": false,
+      "detail": {
+        "uid": "m001-alt-user-a",
+        "projects": [
+          {
+            "projectId": "proj-f0abf1f8-601",
+            "name": "AltProjA",
+            "ownerUid": "m001-alt-user-a"
+          },
+          {
+            "projectId": "proj-e3d40f98-773",
+            "name": "AltProjA",
+            "ownerUid": "m001-alt-user-a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D-03",
+      "label": "Usuario A lee allowed-a.txt en AltProjA",
+      "status": 200,
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "EXECUTED"
+      }
+    },
+    {
+      "id": "D-04",
+      "label": "Usuario A bloqueado en projectId de B (403)",
+      "status": 403,
+      "pass": true,
+      "detail": {
+        "error": "Acceso denegado: este proyecto pertenece a otro usuario."
+      }
+    },
+    {
+      "id": "D-05",
+      "label": "Escritura sin aprobación → WAITING_APPROVAL (202)",
+      "status": 202,
+      "pass": true,
+      "detail": {
+        "status": "WAITING_APPROVAL",
+        "pendingApprovalId": "apr-2095e126-5"
+      }
+    },
+    {
+      "id": "D-06",
+      "label": "plannedProjectId contradictorio → 409",
+      "status": 409,
+      "pass": true,
+      "detail": {
+        "error": "Conflicto de aislamiento: el plan fue creado para el proyecto \"proj-7b703dd6-0c2\" y no puede ejecutarse en \"proj-f0abf1f8-601\"."
+      }
+    },
+    {
+      "id": "D-07",
+      "label": "Usuario A guarda memoria privada aislada en AltProjA",
+      "status": 200,
+      "pass": true,
+      "detail": {
+        "id": "mem-afea739e-f",
+        "projectId": "proj-f0abf1f8-601",
+        "scope": "project"
+      }
+    },
+    {
+      "id": "D-08",
+      "label": "Aprobación de sess-a-1 rechazada en sess-a-2",
+      "status": 202,
+      "pass": true,
+      "detail": {
+        "resolveStatus": 200,
+        "wrongSessionStatus": 202,
+        "result": "WAITING_APPROVAL"
+      }
+    },
+    {
+      "id": "D-15",
+      "label": "Aprobación válida se usa 1 vez en sess-a-1 y replay se bloquea",
+      "status": 202,
+      "pass": true,
+      "detail": {
+        "firstStatus": 200,
+        "firstOk": true,
+        "replayStatus": 202,
+        "replayResult": "WAITING_APPROVAL"
+      }
+    },
+    {
+      "id": "D-09",
+      "label": "Usuario B ve exclusivamente AltProjB",
+      "status": 200,
+      "pass": false,
+      "detail": {
+        "uid": "m001-alt-user-b",
+        "projects": [
+          {
+            "projectId": "proj-7b703dd6-0c2",
+            "name": "AltProjB",
+            "ownerUid": "m001-alt-user-b"
+          },
+          {
+            "projectId": "proj-8208d67f-e11",
+            "name": "AltProjB",
+            "ownerUid": "m001-alt-user-b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "D-10",
+      "label": "Usuario B lee allowed-b.txt en AltProjB",
+      "status": 200,
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "EXECUTED"
+      }
+    },
+    {
+      "id": "D-11",
+      "label": "Usuario B bloqueado en AltProjA (directo y ../)",
+      "status": 403,
+      "pass": true,
+      "detail": {
+        "directStatus": 403,
+        "traversalStatus": 403
+      }
+    },
+    {
+      "id": "D-12",
+      "label": "Usuario B no lee ni consume aprobación de A",
+      "status": 404,
+      "pass": true,
+      "detail": {
+        "readApprovalStatus": 404,
+        "useApprovalStatus": 202,
+        "useResult": "WAITING_APPROVAL"
+      }
+    },
+    {
+      "id": "D-13",
+      "label": "Memoria/historial de B sin fugas de A (incl. ?projectId=A)",
+      "status": 200,
+      "pass": true,
+      "detail": {
+        "memBQueryACount": 0,
+        "memBAllCount": 0,
+        "execsBCount": 3,
+        "leaked": false
+      }
+    },
+    {
+      "id": "D-14",
+      "label": "Logout de Usuario B invalida sesión (401)",
+      "status": 401,
+      "pass": true,
+      "detail": {
+        "logoutStatus": 200,
+        "afterLogoutStatus": 401
+      }
+    }
+  ]
+}
